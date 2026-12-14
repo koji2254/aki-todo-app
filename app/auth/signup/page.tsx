@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
-export default function Home() {
-  redirect("/auth/lists");
+import AuthForm from "@/app/components/AuthForm";
+
+export default function SignupPage() {
+  return <AuthForm mode="signup" />;
 }

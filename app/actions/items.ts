@@ -1,0 +1,65 @@
+"use server";
+
+import { and, eq, inArray } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/app/db/drizzle";
+import { items, lists } from "@/app/db/schema";
+import { requireUser } from "@/app/lib/dal";
+
+export type Result = { error?: string };
+
+const textSchema = z.string().trim().min(1, "Item text is required").max(200, "Too long (max 200)");
+const idSchema = z.string().uuid();
+
+// Items the user is allowed to touch = items inside lists they own
+function ownedItem(itemId: string, userId: string) {
+  return and(
+    eq(items.id, itemId),
+    inArray(items.listId, db.select({ id: lists.id }).from(lists).where(eq(lists.userId, userId)))
+  );
+}
+
+export async function addItem(listId: string, value: string): Promise<Result> {
+  const user = await requireUser();
+  if (!idSchema.safeParse(listId).success) return { error: "Invalid list" };
+  const p = textSchema.safeParse(value);
+  if (!p.success) return { error: p.error.issues[0].message };
+
+  const [list] = await db
+    .select({ id: lists.id })
+    .from(lists)
+    .where(and(eq(lists.id, listId), eq(lists.userId, user.id)))
+    .limit(1);
+  if (!list) return { error: "List not found" };
+
+  await db.insert(items).values({ listId, text: p.data });
+  revalidatePath("/lists", "layout");
+  return {};
+}
+
+export async function editItem(itemId: string, value: string): Promise<Result> {
+  const user = await requireUser();
+  if (!idSchema.safeParse(itemId).success) return { error: "Invalid item" };
+  const p = textSchema.safeParse(value);
+  if (!p.success) return { error: p.error.issues[0].message };
+  await db.update(items).set({ text: p.data }).where(ownedItem(itemId, user.id));
+  revalidatePath("/lists", "layout");
+  return {};
+}
+
+export async function toggleItem(itemId: string, done: boolean): Promise<Result> {
+  const user = await requireUser();
+  if (!idSchema.safeParse(itemId).success) return { error: "Invalid item" };
+  await db.update(items).set({ done }).where(ownedItem(itemId, user.id));
+  revalidatePath("/lists", "layout");
+  return {};
+}
+
+export async function deleteItem(itemId: string): Promise<Result> {
+  const user = await requireUser();
+  if (!idSchema.safeParse(itemId).success) return { error: "Invalid item" };
+  await db.delete(items).where(ownedItem(itemId, user.id));
+  revalidatePath("/lists", "layout");
+  return {};
+}

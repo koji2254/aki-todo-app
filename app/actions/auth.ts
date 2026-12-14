@@ -12,8 +12,15 @@ export type AuthState =
   | { email?: string; errors?: { email?: string; password?: string }; message?: string }
   | undefined;
 
+function read(formData: FormData) {
+  return {
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
+  };
+}
+
 export async function signup(_: AuthState, formData: FormData): Promise<AuthState> {
-  const raw = { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
+  const raw = read(formData);
   const parsed = signupSchema.safeParse(raw);
   if (!parsed.success) {
     const f = parsed.error.flatten().fieldErrors;
@@ -24,9 +31,9 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
   if (existing) return { email, errors: { email: "An account with this email already exists" } };
 
-  const passwordHash = await bcrypt.hash(password, 12);
   let userId: string;
   try {
+    const passwordHash = await bcrypt.hash(password, 12);
     const [created] = await db.insert(users).values({ email, passwordHash }).returning({ id: users.id });
     userId = created.id;
   } catch {
@@ -34,11 +41,11 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   }
 
   await createSession(userId);
-  redirect("/lists");
+  redirect("/app/lists");
 }
 
 export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
-  const raw = { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
+  const raw = read(formData);
   const parsed = loginSchema.safeParse(raw);
   if (!parsed.success) {
     const f = parsed.error.flatten().fieldErrors;
@@ -51,7 +58,7 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
   if (!user || !ok) return { email, message: "Invalid email or password" };
 
   await createSession(user.id);
-  redirect("/lists");
+  redirect("/app/lists");
 }
 
 export async function logout() {
