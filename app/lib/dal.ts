@@ -19,6 +19,6 @@ export const getUser = cache(async () => {
 
 export async function requireUser() {
   const user = await getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/auth/login");
   return user;
 }

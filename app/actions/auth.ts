@@ -56,5 +56,5 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
 
 export async function logout() {
   await deleteSession();
-  redirect("/login");
+  redirect("/auth/login");
 }
