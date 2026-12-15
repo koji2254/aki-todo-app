@@ -30,11 +30,11 @@ export async function getList(userId: string, listId: string) {
   return list ?? null;
 }
 
-// Only call this after getList() has confirmed ownership. Open items first, done at the bottom.
+
 export async function getItems(listId: string) {
   return db
-    .select({ id: items.id, text: items.text, done: items.done })
+    .select({ id: items.id, text: items.text, done: items.done, dueDate: items.dueDate })
     .from(items)
     .where(eq(items.listId, listId))
-    .orderBy(asc(items.done), asc(items.createdAt));
+    .orderBy(asc(items.done), asc(items.dueDate), asc(items.createdAt));
 }

@@ -1,5 +1,5 @@
-import { pgTable, uuid, text, boolean, timestamp, index } from "drizzle-orm/pg-core";
-
+import { pgTable, uuid, text, boolean, timestamp, index, date } from "drizzle-orm/pg-core";
+// inside items:
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
@@ -12,8 +12,8 @@ export const lists = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -27,8 +27,9 @@ export const items = pgTable(
     listId: uuid("list_id")
       .notNull()
       .references(() => lists.id, { onDelete: "cascade" }),
-    text: text("text").notNull(),
-    done: boolean("done").notNull().default(false),
+      text: text("text").notNull(),
+      done: boolean("done").notNull().default(false),
+      dueDate: date("due_date"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("items_list_idx").on(t.listId)]

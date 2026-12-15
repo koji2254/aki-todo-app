@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isAuthPage = pathname === "/auth/login" || pathname === "/auth/signup";
-  if (!req.cookies.has("session") && !isAuthPage) {
+  const isPublic = pathname === "/" || pathname.startsWith("/auth");
+
+  if (!req.cookies.has("session") && !isPublic) {
     return NextResponse.redirect(new URL("/auth/login", req.url));
   }
   return NextResponse.next();

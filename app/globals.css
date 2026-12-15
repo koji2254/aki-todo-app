@@ -17,3 +17,29 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+.dark {
+  --background: #151512;
+  --foreground: #f2efe6;
+
+  --color-white: #1f1e1a;
+  --color-stone-50: #262520;
+  --color-stone-100: #2d2c27;
+  --color-stone-200: #3a3833;
+  --color-stone-300: #4d4b44;
+  --color-stone-400: #7d7a70;
+  --color-stone-500: #aaa79c;
+  --color-stone-600: #c9c6bc;
+  --color-stone-900: #f2efe6;
+
+  --color-emerald-50: #17241e;
+  --color-emerald-900: #1a7f5a;
+
+  --color-red-50: #3a1818;
+  --color-red-100: #3a1818;
+  --color-red-200: #7f1d1d;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+
+  color-scheme: dark;
+}

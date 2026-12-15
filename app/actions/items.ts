@@ -20,11 +20,19 @@ function ownedItem(itemId: string, userId: string) {
   );
 }
 
-export async function addItem(listId: string, value: string): Promise<Result> {
+const dueSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")
+  .or(z.literal(""))
+  .transform((v) => v || null);
+
+export async function addItem(listId: string, value: string, due: string): Promise<Result> {
   const user = await requireUser();
   if (!idSchema.safeParse(listId).success) return { error: "Invalid list" };
   const p = textSchema.safeParse(value);
   if (!p.success) return { error: p.error.issues[0].message };
+  const d = dueSchema.safeParse(due);
+  if (!d.success) return { error: "Invalid date" };
 
   const [list] = await db
     .select({ id: lists.id })
@@ -33,18 +41,21 @@ export async function addItem(listId: string, value: string): Promise<Result> {
     .limit(1);
   if (!list) return { error: "List not found" };
 
-  await db.insert(items).values({ listId, text: p.data });
-  revalidatePath("/lists", "layout");
+  await db.insert(items).values({ listId, text: p.data, dueDate: d.data });
+  revalidatePath("/app/lists", "layout");
   return {};
 }
 
-export async function editItem(itemId: string, value: string): Promise<Result> {
+export async function editItem(itemId: string, value: string, due: string): Promise<Result> {
   const user = await requireUser();
   if (!idSchema.safeParse(itemId).success) return { error: "Invalid item" };
   const p = textSchema.safeParse(value);
   if (!p.success) return { error: p.error.issues[0].message };
-  await db.update(items).set({ text: p.data }).where(ownedItem(itemId, user.id));
-  revalidatePath("/lists", "layout");
+  const d = dueSchema.safeParse(due);
+  if (!d.success) return { error: "Invalid date" };
+
+  await db.update(items).set({ text: p.data, dueDate: d.data }).where(ownedItem(itemId, user.id));
+  revalidatePath("/app/lists", "layout");
   return {};
 }
 
