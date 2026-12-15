@@ -18,7 +18,7 @@ export default async function ListPage({ params }: { params: Promise<{ listId: s
 
   return (
     <div>
-      <Link href="/lists" className="text-sm font-medium text-stone-500 hover:text-stone-900">
+      <Link href="/app/lists" className="text-sm font-medium text-stone-500 hover:text-stone-900">
         ← All lists
       </Link>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">{list.name}</h1>
