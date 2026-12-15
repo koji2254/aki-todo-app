@@ -32,7 +32,7 @@ export default function ListCard({ list }: { list: ListData }) {
   }
 
   const status =
-    list.totalCount === 0 ? "Empty" : list.openCount === 0 ? "All done 🎉" : `${list.openCount} open`;
+  list.totalCount === 0 ? "No items yet" : list.openCount === 0 ? "All done 🎉" : `${list.openCount} open`;
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:shadow-md">
@@ -52,7 +52,7 @@ export default function ListCard({ list }: { list: ListData }) {
         </form>
       ) : (
         <>
-          <Link href={`/lists/${list.id}`} className="block">
+          <Link href={`/app/lists/${list.id}`} className="block">
             <h2 className="truncate text-lg font-semibold">{list.name}</h2>
             <p className="mt-1 text-sm text-stone-500">
               {status}

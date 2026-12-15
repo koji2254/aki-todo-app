@@ -52,18 +52,23 @@ export default function ItemsPanel({ listId, items }: { listId: string; items: I
         <ul className="mt-6 divide-y divide-stone-100 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 px-4 py-3">
-              <button
-                onClick={() => run(() => toggleItem(item.id, !item.done))}
-                aria-label={item.done ? "Mark as not done" : "Mark as done"}
-                aria-pressed={item.done}
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${
-                  item.done ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-300 hover:border-emerald-700"
-                }`}
-              >
-                {item.done && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><path d="M5 12l5 5L20 7" /></svg>
-                )}
-              </button>
+<button
+  onClick={() => run(() => toggleItem(item.id, !item.done))}
+  aria-label={item.done ? "Mark as not done" : "Mark as done"}
+  aria-pressed={item.done}
+  className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 transition ${
+    item.done
+      ? "border-emerald-900 bg-emerald-900 text-white"
+      : "border-stone-400 bg-white hover:border-emerald-900 hover:bg-emerald-50"
+  }`}
+>
+  {item.done && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"
+      strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+      <path d="M5 12l5 5L20 7" />
+    </svg>
+  )}
+</button>
 
               {editingId === item.id ? (
                 <input
