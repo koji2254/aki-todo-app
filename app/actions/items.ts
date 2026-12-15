@@ -63,3 +63,19 @@ export async function deleteItem(itemId: string): Promise<Result> {
   revalidatePath("/lists", "layout");
   return {};
 }
+
+export async function clearCompleted(listId: string): Promise<Result> {
+  const user = await requireUser();
+  if (!idSchema.safeParse(listId).success) return { error: "Invalid list" };
+
+  const [list] = await db
+    .select({ id: lists.id })
+    .from(lists)
+    .where(and(eq(lists.id, listId), eq(lists.userId, user.id)))
+    .limit(1);
+  if (!list) return { error: "List not found" };
+
+  await db.delete(items).where(and(eq(items.listId, listId), eq(items.done, true)));
+  revalidatePath("/lists", "layout");
+  return {};
+}
