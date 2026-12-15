@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useEffect } from "react";
 import Link from "next/link";
 import { login, signup } from "@/app/actions/auth";
 
@@ -20,6 +20,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const isLogin = mode === "login";
   const [state, action, pending] = useActionState(isLogin ? login : signup, undefined);
   const [show, setShow] = useState(false);
+
+  const [year, setYear] = useState<number>(2026);
+
+useEffect(() => {
+  setYear(new Date().getFullYear());
+}, []);
 
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
@@ -60,7 +66,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </div>
         </div>
 
-        <p className="relative text-sm text-emerald-100/50">© {new Date().getFullYear()} aki-warmup</p>
+        <p className="relative text-sm text-emerald-100/50">© {year} aki-warmup</p>
       </aside>
 
       {/* Form side */}
