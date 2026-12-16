@@ -104,7 +104,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-stone-200 py-6 text-center text-sm text-stone-500">
-        {/* © {new Date().getFullYear()} aki-warmup */}
+        © 2026 aki-warmup
       </footer>
     </div>
   );

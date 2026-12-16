@@ -5,6 +5,6 @@ import { getSessionUserId } from "@/app/lib/session";
 export const instant = false; // allow this page to read cookies
 
 export default async function LoginPage() {
-  if (await getSessionUserId()) redirect("/auth/lists");
+  if (await getSessionUserId()) redirect("/app/lists");
   return <AuthForm mode="login" />;
 }
