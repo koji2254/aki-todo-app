@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import { Suspense } from "react";
+import { getUser } from "@/app/lib/dal";
+
+async function RedirectIfSignedIn() {
+  if (await getUser()) redirect("/app/lists");
+  return null;
+}
+
 
 // Set to true to skip the landing page. Visitors go to /app/lists,
 // and signed-out users are then sent on to the login page.
@@ -31,6 +39,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
+      <Suspense fallback={null}>
+        <RedirectIfSignedIn />
+      </Suspense>
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-900 text-white">

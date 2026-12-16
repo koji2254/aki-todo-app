@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({
+  className = "border-stone-300 bg-white hover:bg-stone-50",
+}: { className?: string }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -18,9 +20,10 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="grid h-9 w-9 place-items-center rounded-lg border border-stone-300 bg-white hover:bg-stone-50"
+      className={`grid h-9 w-9 place-items-center rounded-lg border ${className}`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden>

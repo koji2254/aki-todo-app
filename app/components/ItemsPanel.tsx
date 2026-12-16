@@ -54,18 +54,21 @@ export default function ItemsPanel({ listId, items }: { listId: string; items: I
           e.preventDefault();
           run(() => addItem(listId, text, due), () => { setText(""); setDue(""); });
         }}
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap items-end gap-2"
       >
         <input
           value={text} onChange={(e) => setText(e.target.value)}
           placeholder="Add an item…" aria-label="New item"
           className={`${field} min-w-0 flex-1 basis-full sm:basis-0`}
         />
-        <input
-          type="date" value={due} onChange={(e) => setDue(e.target.value)}
-          aria-label="Due date (optional)" className={field}
-        />
-        <button disabled={pending} className="rounded-xl bg-emerald-900 px-6 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
+        <label className="flex flex-1 flex-col gap-1 text-xs font-medium text-stone-500 sm:flex-none">
+          Due date (optional)
+          <input
+            type="date" value={due} onChange={(e) => setDue(e.target.value)}
+            className={`${field} min-h-[50px] w-full`}
+          />
+        </label>
+        <button disabled={pending} className="rounded-xl bg-emerald-900 px-6 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
           Add
         </button>
       </form>
@@ -139,11 +142,13 @@ export default function ItemsPanel({ listId, items }: { listId: string; items: I
                         aria-label="Edit item"
                         className="min-w-0 flex-1 basis-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 outline-none focus:border-emerald-900 sm:basis-0"
                       />
-                      <input
-                        type="date" value={draftDue} onChange={(e) => setDraftDue(e.target.value)}
-                        aria-label="Due date"
-                        className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 outline-none focus:border-emerald-900"
-                      />
+                      <label className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                        Due
+                        <input
+                          type="date" value={draftDue} onChange={(e) => setDraftDue(e.target.value)}
+                          className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-900"
+                        />
+                      </label>
                     </div>
                   ) : (
                     <>
